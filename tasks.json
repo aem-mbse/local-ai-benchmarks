@@ -1,0 +1,58 @@
+[
+  {
+    "id": "arith-word-problem",
+    "category": "reasoning",
+    "prompt": "A workshop buys 3 boxes of 144 screws and uses 175 screws on Monday and 212 on Tuesday. How many screws are left? Answer with just the number on the last line.",
+    "check": "regex",
+    "expect": "(^|\\D)45\\s*$"
+  },
+  {
+    "id": "logic-ordering",
+    "category": "reasoning",
+    "prompt": "Ana finished before Ben. Cal finished after Ben. Dee finished before Ana. Who finished last? Answer with just the name.",
+    "check": "regex",
+    "expect": "\\bCal\\b"
+  },
+  {
+    "id": "unit-conversion",
+    "category": "reasoning",
+    "prompt": "A pump moves 12 liters per minute. How many US gallons does it move in one hour? Use 1 US gallon = 3.785 liters. Give the answer rounded to one decimal place, on the last line, number only.",
+    "check": "regex",
+    "expect": "190\\.2\\s*$"
+  },
+  {
+    "id": "code-fizzbuzz-variant",
+    "category": "coding",
+    "prompt": "Write a Python function tag(n) that returns 'Fizz' if n is divisible by 3, 'Buzz' if divisible by 5, 'FizzBuzz' if divisible by both, otherwise str(n). Reply with one python code block only.",
+    "check": "python",
+    "expect": "assert tag(3)=='Fizz' and tag(10)=='Buzz' and tag(30)=='FizzBuzz' and tag(7)=='7'"
+  },
+  {
+    "id": "code-merge-intervals",
+    "category": "coding",
+    "prompt": "Write a Python function merge(intervals) that takes a list of [start, end] pairs and returns them merged where they overlap or touch, sorted by start. Reply with one python code block only.",
+    "check": "python",
+    "expect": "assert merge([[1,3],[2,6],[8,10],[10,12]])==[[1,6],[8,12]] and merge([])==[] and merge([[5,7],[1,2]])==[[1,2],[5,7]]"
+  },
+  {
+    "id": "extract-json",
+    "category": "extraction",
+    "prompt": "Extract the fields from this note as JSON with keys part, quantity (integer) and due (YYYY-MM-DD). Reply with JSON only.\n\nNote: Please order 40 units of bracket BR-220, needed by March 3rd, 2027.",
+    "check": "json_keys",
+    "expect": {"part": "BR-220", "quantity": 40, "due": "2027-03-03"}
+  },
+  {
+    "id": "instruction-following",
+    "category": "instructions",
+    "prompt": "List exactly three primary colors of light, one per line, in lowercase, with no numbering and nothing else.",
+    "check": "regex",
+    "expect": "^\\s*(red|green|blue)\\s*\\n\\s*(red|green|blue)\\s*\\n\\s*(red|green|blue)\\s*$"
+  },
+  {
+    "id": "summarize-key-facts",
+    "category": "summarization",
+    "prompt": "Summarize in one sentence, keeping the date and the cause: 'The test stand was offline from June 4 to June 9. Technicians traced the outage to a failed coolant pump, which was replaced. Testing resumed on June 10 with no further issues.'",
+    "check": "contains",
+    "expect": ["pump", "June"]
+  }
+]
