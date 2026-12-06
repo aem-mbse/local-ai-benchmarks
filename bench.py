@@ -25,8 +25,13 @@ HERE = Path(__file__).resolve().parent
 
 
 def chat(base_url, model, prompt, max_tokens, timeout):
+    """Stream one answer. Returns (text, total_seconds, first_token_seconds, output_tokens, prompt_tokens).
+
+    Streaming separates waiting time (prompt reading, model load) from generation speed.
+    """
     body = {'model': model, 'messages': [{'role': 'user', 'content': prompt}],
-            'max_tokens': max_tokens, 'temperature': 0}
+            'max_tokens': max_tokens, 'temperature': 0, 'stream': True,
+            'stream_options': {'include_usage': True}}
     headers = {'Content-Type': 'application/json'}
     key = os.environ.get('BENCH_API_KEY')
     if key:
@@ -34,13 +39,29 @@ def chat(base_url, model, prompt, max_tokens, timeout):
     req = urllib.request.Request(base_url.rstrip('/') + '/chat/completions',
                                  data=json.dumps(body).encode(), headers=headers)
     start = time.perf_counter()
+    first, parts, chunks, usage = None, [], 0, {}
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.load(resp)
+        for raw in resp:
+            line = raw.decode('utf-8', 'replace').strip()
+            if not line.startswith('data:'):
+                continue
+            payload = line[5:].strip()
+            if payload == '[DONE]':
+                break
+            data = json.loads(payload)
+            usage = data.get('usage') or usage
+            for choice in data.get('choices') or []:
+                delta = choice.get('delta') or {}
+                piece = delta.get('content') or ''
+                thinking = delta.get('reasoning_content') or delta.get('reasoning') or ''
+                if piece or thinking:
+                    chunks += 1
+                    if first is None:
+                        first = time.perf_counter() - start
+                parts.append(piece)
     seconds = time.perf_counter() - start
-    msg = data['choices'][0]['message']
-    text = msg.get('content') or ''
-    usage = data.get('usage') or {}
-    return text, seconds, usage.get('completion_tokens'), usage.get('prompt_tokens')
+    out_tok = usage.get('completion_tokens') or chunks or None
+    return ''.join(parts), seconds, first, out_tok, usage.get('prompt_tokens')
 
 
 def strip_thinking(text):
@@ -96,31 +117,47 @@ def main():
     args = ap.parse_args()
 
     tasks = json.loads(Path(args.tasks).read_text(encoding='utf-8'))
+    print('warming up (loads the model so load time is not counted)...')
+    try:
+        chat(args.base_url, args.model, 'Reply with OK.', 8, args.timeout)
+    except Exception as e:
+        print(f'warm-up failed: {str(e)[:200]}')
+
+    def r3(x):
+        return round(x, 3) if x is not None else None
+
     rows = []
     for task in tasks:
         for run in range(args.runs):
             try:
-                text, secs, out_tok, in_tok = chat(args.base_url, args.model, task['prompt'],
-                                                   args.max_tokens, args.timeout)
+                text, secs, first, out_tok, in_tok = chat(args.base_url, args.model, task['prompt'],
+                                                          args.max_tokens, args.timeout)
                 ok = check(task, text)
                 err = None
             except Exception as e:  # keep going; record the failure
-                text, secs, out_tok, in_tok, ok, err = '', None, None, None, False, str(e)[:200]
-            tps = round(out_tok / secs, 1) if out_tok and secs else None
+                text, secs, first, out_tok, in_tok, ok, err = '', None, None, None, None, False, str(e)[:200]
+            gen_secs = secs - first if secs is not None and first is not None else None
+            # generation speed: tokens after the first one, over the time after the first one
+            tps = round((out_tok - 1) / gen_secs, 1) if out_tok and out_tok > 1 and gen_secs else None
             rows.append({'task': task['id'], 'category': task['category'], 'run': run + 1, 'passed': ok,
-                         'seconds': round(secs, 3) if secs is not None else None, 'output_tokens': out_tok,
+                         'seconds': r3(secs), 'first_token_seconds': r3(first), 'output_tokens': out_tok,
                          'prompt_tokens': in_tok, 'tokens_per_sec': tps, 'error': err,
                          'answer_preview': strip_thinking(text)[:300]})
             mark = 'PASS' if ok else ('ERR ' if err else 'fail')
-            print(f"{mark}  {task['id']:<22} {rows[-1]['seconds'] if rows[-1]['seconds'] is not None else '-':>7}s  {tps or '-':>6} tok/s")
+            show = lambda v: '-' if v is None else v  # noqa: E731
+            print(f"{mark}  {task['id']:<22} {show(r3(secs)):>7}s total  {show(r3(first)):>6}s to first token  "
+                  f"{show(tps):>6} tok/s")
 
     passed = sum(r['passed'] for r in rows)
     speeds = [r['tokens_per_sec'] for r in rows if r['tokens_per_sec']]
+    firsts = [r['first_token_seconds'] for r in rows if r['first_token_seconds'] is not None]
     summary = {'model': args.model, 'label': args.label, 'base_url_host': args.base_url.split('/')[2],
                'date': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                'passed': passed, 'total': len(rows),
-               'median_tokens_per_sec': statistics.median(speeds) if speeds else None}
-    print(f"\n{args.model}: {passed}/{len(rows)} passed, median {summary['median_tokens_per_sec']} tok/s")
+               'median_tokens_per_sec': statistics.median(speeds) if speeds else None,
+               'median_first_token_seconds': statistics.median(firsts) if firsts else None}
+    print(f"\n{args.model}: {passed}/{len(rows)} passed, median {summary['median_tokens_per_sec']} tok/s, "
+          f"median {summary['median_first_token_seconds']}s to first token")
 
     out = HERE / 'results'
     out.mkdir(exist_ok=True)

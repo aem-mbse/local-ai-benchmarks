@@ -1,0 +1,118 @@
+{
+  "summary": {
+    "model": "qwen3.6:35b-a3b",
+    "label": "RX 7900 XT 20GB",
+    "base_url_host": "localhost:11434",
+    "date": "2026-12-06T00:47:46+00:00",
+    "passed": 8,
+    "total": 8,
+    "median_tokens_per_sec": 47.25,
+    "median_first_token_seconds": 2.552
+  },
+  "rows": [
+    {
+      "task": "arith-word-problem",
+      "category": "reasoning",
+      "run": 1,
+      "passed": true,
+      "seconds": 25.462,
+      "first_token_seconds": 2.659,
+      "output_tokens": 1092,
+      "prompt_tokens": 55,
+      "tokens_per_sec": 47.8,
+      "error": null,
+      "answer_preview": "Total screws purchased: 3 \u00d7 144 = 432\nTotal screws used: 175 + 212 = 387\nScrews remaining: 432 - 387 = 45\n45"
+    },
+    {
+      "task": "logic-ordering",
+      "category": "reasoning",
+      "run": 1,
+      "passed": true,
+      "seconds": 7.844,
+      "first_token_seconds": 2.354,
+      "output_tokens": 261,
+      "prompt_tokens": 35,
+      "tokens_per_sec": 47.4,
+      "error": null,
+      "answer_preview": "Cal"
+    },
+    {
+      "task": "unit-conversion",
+      "category": "reasoning",
+      "run": 1,
+      "passed": true,
+      "seconds": 36.034,
+      "first_token_seconds": 2.574,
+      "output_tokens": 1580,
+      "prompt_tokens": 62,
+      "tokens_per_sec": 47.2,
+      "error": null,
+      "answer_preview": "First, calculate the total liters moved in one hour:\n12 liters/minute \u00d7 60 minutes = 720 liters\n\nNext, convert liters to US gallons using the given conversion factor:\n720 liters \u00f7 3.785 liters/gallon \u2248 190.2246 gallons\n\nRounded to one decimal place:\n190.2"
+    },
+    {
+      "task": "code-fizzbuzz-variant",
+      "category": "coding",
+      "run": 1,
+      "passed": true,
+      "seconds": 42.422,
+      "first_token_seconds": 2.571,
+      "output_tokens": 1805,
+      "prompt_tokens": 60,
+      "tokens_per_sec": 45.3,
+      "error": null,
+      "answer_preview": "```python\ndef tag(n):\n    if n % 3 == 0 and n % 5 == 0:\n        return 'FizzBuzz'\n    elif n % 3 == 0:\n        return 'Fizz'\n    elif n % 5 == 0:\n        return 'Buzz'\n    else:\n        return str(n)\n```"
+    },
+    {
+      "task": "code-merge-intervals",
+      "category": "coding",
+      "run": 1,
+      "passed": true,
+      "seconds": 37.842,
+      "first_token_seconds": 2.485,
+      "output_tokens": 1638,
+      "prompt_tokens": 51,
+      "tokens_per_sec": 46.3,
+      "error": null,
+      "answer_preview": "```python\ndef merge(intervals):\n    if not intervals:\n        return []\n    \n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    \n    for current in intervals[1:]:\n        if current[0] <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], current[1])\n        else:\n    "
+    },
+    {
+      "task": "extract-json",
+      "category": "extraction",
+      "run": 1,
+      "passed": true,
+      "seconds": 29.852,
+      "first_token_seconds": 2.612,
+      "output_tokens": 1275,
+      "prompt_tokens": 68,
+      "tokens_per_sec": 46.8,
+      "error": null,
+      "answer_preview": "{\n  \"part\": \"BR-220\",\n  \"quantity\": 40,\n  \"due\": \"2027-03-03\"\n}"
+    },
+    {
+      "task": "instruction-following",
+      "category": "instructions",
+      "run": 1,
+      "passed": true,
+      "seconds": 7.032,
+      "first_token_seconds": 2.318,
+      "output_tokens": 224,
+      "prompt_tokens": 32,
+      "tokens_per_sec": 47.3,
+      "error": null,
+      "answer_preview": "red\ngreen\nblue"
+    },
+    {
+      "task": "summarize-key-facts",
+      "category": "summarization",
+      "run": 1,
+      "passed": true,
+      "seconds": 11.335,
+      "first_token_seconds": 2.533,
+      "output_tokens": 425,
+      "prompt_tokens": 66,
+      "tokens_per_sec": 48.2,
+      "error": null,
+      "answer_preview": "The test stand was offline from June 4 to June 9 due to a failed coolant pump that was subsequently replaced."
+    }
+  ]
+}

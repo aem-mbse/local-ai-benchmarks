@@ -7,7 +7,8 @@ can run a capable personal assistant locally. This repo measures two things for 
 
 - **Quality:** a fixed task set (reasoning, coding, extraction, instruction-following, summarization) with automatic
   pass/fail checks, so runs are comparable.
-- **Speed:** generation tokens per second and time per answer.
+- **Speed:** generation tokens per second (streamed, after the first token), time to first token, and total time per
+  answer. A warm-up request loads the model first, so load time isn't counted.
 
 ## Run it
 
@@ -41,9 +42,16 @@ Reasoning models' `<think>` blocks are stripped before checking.
 
 ## Results
 
-| Date | Model | Hardware | Passed | Median tok/s |
-|---|---|---|---|---|
-| _to be filled in_ | | | | |
+| Date | Model | Hardware | Passed | Median tok/s | Median s to first token | Avg s per answer |
+|---|---|---|---|---|---|---|
+| 2026-12-05 | Qwen3.6 35B-A3B (MoE, thinking) | RX 7900 XT 20 GB, Ollama | 8/8 | 47.3 | 2.6 | 24.7 |
+| 2026-12-05 | Dolphin Mistral 24B Venice (Q4_K_M) | RX 7900 XT 20 GB, Ollama | 7/8 | 39.2 | 2.1 | 3.9 |
+
+Notes:
+- The mixture-of-experts model generates faster but thinks before answering, so each answer takes longer overall.
+- Dolphin's miss: it extracted the part as "bracket BR-220" instead of "BR-220".
+- Both models clear most of this starter set, so it's too easy to separate stronger models. Harder tasks come next,
+  before the cloud runs.
 
 ## Plan
 
