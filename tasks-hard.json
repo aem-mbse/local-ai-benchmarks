@@ -1,0 +1,93 @@
+[
+  {
+    "id": "schedule-puzzle",
+    "category": "reasoning",
+    "prompt": "Five meetings A, B, C, D and E fill time slots 1 to 5, one per slot. Rules: A is before C. B and D are in adjacent slots. E is not in slot 1 or slot 5. C is immediately after E. D is after C. B is not in slot 5. Give the order from slot 1 to slot 5 as five letters with no spaces on the last line.",
+    "check": "regex",
+    "expect": "AECBD\\W*$"
+  },
+  {
+    "id": "count-pins",
+    "category": "math",
+    "prompt": "How many 4-digit PINs from 0000 to 9999 have digits that add up to exactly 10? Give the number alone on the last line.",
+    "check": "regex",
+    "expect": "(^|\\D)282\\W*$"
+  },
+  {
+    "id": "count-letters",
+    "category": "reasoning",
+    "prompt": "How many times does the letter \"e\" (lowercase or uppercase) appear in this sentence?\n\nSeveral seasoned engineers reviewed the seven revised sensor schemes every evening.\n\nGive the number alone on the last line.",
+    "check": "regex",
+    "expect": "(^|\\D)22\\W*$"
+  },
+  {
+    "id": "business-days",
+    "category": "reasoning",
+    "prompt": "A task starts on Monday 2027-01-25 and takes 17 business days, counting the start day as day 1. Business days are Monday to Friday, except that 2027-02-15 is a holiday. On what date is the last day of work? Give the date as YYYY-MM-DD on the last line.",
+    "check": "regex",
+    "expect": "2027-02-17\\W*$"
+  },
+  {
+    "id": "table-aggregate",
+    "category": "data",
+    "prompt": "Revenue is qty times unit_price. Which region has the highest total revenue in this CSV, and what is that total rounded to 2 decimals? Reply with JSON only: {\"region\": ..., \"revenue\": ...} where revenue is a number.\n\norder_id,region,qty,unit_price\n1001,East,5,19.99\n1002,North,3,3.1\n1003,North,12,3.1\n1004,North,17,7.25\n1005,North,3,19.99\n1006,West,3,7.25\n1007,North,18,19.99\n1008,North,19,4.5\n1009,South,19,4.5\n1010,West,2,7.25\n1011,North,18,7.25\n1012,East,14,7.25\n1013,North,19,12.0\n1014,South,4,3.1\n1015,South,12,4.5\n1016,North,19,4.5\n1017,South,16,3.1\n1018,West,11,19.99\n1019,West,12,12.0\n1020,South,6,7.25\n1021,North,19,12.0\n1022,West,11,19.99\n1023,East,20,4.5\n1024,North,17,19.99",
+    "check": "answer_python",
+    "expect": "import json,re\nm=re.search(r'\\{.*\\}',answer,re.S)\nobj=json.loads(m.group(0))\nassert obj['region']=='North'\nassert abs(float(obj['revenue'])-1686.87)<0.01"
+  },
+  {
+    "id": "traceability-gaps",
+    "category": "systems",
+    "prompt": "A spec has requirements R1 through R10. These tests exist:\nT1: verifies R1, R2\nT2: verifies R2, R5\nT3: verifies R7\nT4: verifies R1, R9\nT5: verifies R5, R10\n\nWhich requirements have no test? Reply with JSON only: {\"untested\": [...]} listing the IDs as strings in numeric order.",
+    "check": "json_keys",
+    "expect": {
+      "untested": [
+        "R3",
+        "R4",
+        "R6",
+        "R8"
+      ]
+    }
+  },
+  {
+    "id": "long-context-update",
+    "category": "long-context",
+    "prompt": "Read this maintenance log.\n\nDay 1: routine inspection of P-1; vibration 2 mm/s, temperature 53 C, no action. Operators noted normal flow on lines 4 and 10.\nDay 2: routine inspection of P-8; vibration 8 mm/s, temperature 65 C, no action. Operators noted normal flow on lines 7 and 11.\nDay 3: routine inspection of P-10; vibration 5 mm/s, temperature 57 C, no action. Operators noted normal flow on lines 6 and 11.\nDay 4: routine inspection of P-5; vibration 7 mm/s, temperature 40 C, no action. Operators noted normal flow on lines 7 and 11.\nDay 5: routine inspection of P-3; vibration 5 mm/s, temperature 46 C, no action. Operators noted normal flow on lines 1 and 10.\nDay 6: routine inspection of P-8; vibration 9 mm/s, temperature 51 C, no action. Operators noted normal flow on lines 9 and 13.\nDay 6: maintenance codes issued: P-1 = 676N; P-2 = M8MG; P-3 = 6VKF; P-4 = C36L; P-5 = AEDC; P-6 = NRB7; P-7 = W6NQ; P-8 = U9AF; P-9 = 7T4F; P-10 = SWQU; P-11 = BEG3; P-12 = GU2E.\nDay 7: routine inspection of P-8; vibration 5 mm/s, temperature 48 C, no action. Operators noted normal flow on lines 7 and 16.\nDay 8: routine inspection of P-2; vibration 8 mm/s, temperature 66 C, no action. Operators noted normal flow on lines 4 and 10.\nDay 9: routine inspection of P-5; vibration 6 mm/s, temperature 41 C, no action. Operators noted normal flow on lines 4 and 12.\nDay 10: routine inspection of P-7; vibration 3 mm/s, temperature 42 C, no action. Operators noted normal flow on lines 3 and 13.\nDay 11: routine inspection of P-8; vibration 6 mm/s, temperature 40 C, no action. Operators noted normal flow on lines 6 and 14.\nDay 12: routine inspection of P-7; vibration 3 mm/s, temperature 44 C, no action. Operators noted normal flow on lines 2 and 13.\nDay 13: routine inspection of P-10; vibration 5 mm/s, temperature 40 C, no action. Operators noted normal flow on lines 6 and 15.\nDay 14: routine inspection of P-10; vibration 9 mm/s, temperature 48 C, no action. Operators noted normal flow on lines 8 and 19.\nDay 15: routine inspection of P-3; vibration 8 mm/s, temperature 51 C, no action. Operators noted normal flow on lines 3 and 14.\nDay 16: routine inspection of P-4; vibration 5 mm/s, temperature 52 C, no action. Operators noted normal flow on lines 3 and 18.\nDay 17: routine inspection of P-4; vibration 8 mm/s, temperature 70 C, no action. Operators noted normal flow on lines 2 and 16.\nDay 18: routine inspection of P-1; vibration 3 mm/s, temperature 46 C, no action. Operators noted normal flow on lines 1 and 18.\nDay 19: routine inspection of P-5; vibration 5 mm/s, temperature 65 C, no action. Operators noted normal flow on lines 5 and 16.\nDay 20: routine inspection of P-10; vibration 9 mm/s, temperature 58 C, no action. Operators noted normal flow on lines 9 and 12.\nDay 21: routine inspection of P-12; vibration 3 mm/s, temperature 48 C, no action. Operators noted normal flow on lines 4 and 17.\nDay 22: routine inspection of P-9; vibration 3 mm/s, temperature 57 C, no action. Operators noted normal flow on lines 4 and 13.\nDay 23: routine inspection of P-12; vibration 2 mm/s, temperature 44 C, no action. Operators noted normal flow on lines 5 and 16.\nDay 24: routine inspection of P-8; vibration 5 mm/s, temperature 43 C, no action. Operators noted normal flow on lines 1 and 12.\nDay 25: routine inspection of P-5; vibration 7 mm/s, temperature 73 C, no action. Operators noted normal flow on lines 3 and 11.\nDay 26: routine inspection of P-6; vibration 4 mm/s, temperature 68 C, no action. Operators noted normal flow on lines 6 and 18.\nDay 27: routine inspection of P-10; vibration 4 mm/s, temperature 42 C, no action. Operators noted normal flow on lines 1 and 17.\nDay 28: routine inspection of P-6; vibration 6 mm/s, temperature 42 C, no action. Operators noted normal flow on lines 1 and 19.\nDay 29: routine inspection of P-11; vibration 3 mm/s, temperature 70 C, no action. Operators noted normal flow on lines 2 and 14.\nDay 29: after the controller swap, the maintenance code for P-7 was reissued as Z7R2. Other codes are unchanged.\nDay 30: routine inspection of P-6; vibration 4 mm/s, temperature 44 C, no action. Operators noted normal flow on lines 2 and 17.\nDay 31: routine inspection of P-9; vibration 7 mm/s, temperature 42 C, no action. Operators noted normal flow on lines 3 and 15.\nDay 32: routine inspection of P-6; vibration 3 mm/s, temperature 70 C, no action. Operators noted normal flow on lines 2 and 16.\nDay 33: routine inspection of P-1; vibration 9 mm/s, temperature 40 C, no action. Operators noted normal flow on lines 7 and 16.\nDay 33: reminder that the maintenance code for P-8 is U9AF.\nDay 34: routine inspection of P-10; vibration 2 mm/s, temperature 44 C, no action. Operators noted normal flow on lines 2 and 11.\nDay 35: routine inspection of P-11; vibration 3 mm/s, temperature 56 C, no action. Operators noted normal flow on lines 7 and 15.\nDay 36: routine inspection of P-7; vibration 9 mm/s, temperature 68 C, no action. Operators noted normal flow on lines 8 and 18.\nDay 37: routine inspection of P-2; vibration 2 mm/s, temperature 59 C, no action. Operators noted normal flow on lines 2 and 17.\nDay 38: routine inspection of P-1; vibration 5 mm/s, temperature 47 C, no action. Operators noted normal flow on lines 8 and 19.\nDay 39: routine inspection of P-11; vibration 9 mm/s, temperature 56 C, no action. Operators noted normal flow on lines 1 and 15.\nDay 40: routine inspection of P-5; vibration 4 mm/s, temperature 52 C, no action. Operators noted normal flow on lines 9 and 12.\n\nWhat is the current maintenance code for pump P-7? Give only the code on the last line.",
+    "check": "regex",
+    "expect": "Z7R2\\W*$"
+  },
+  {
+    "id": "code-parse-duration",
+    "category": "coding",
+    "prompt": "Write a Python function parse_duration(s) that converts strings like \"1h30m\", \"45s\", \"2d4h\" or \"1h0m15s\" into a total number of seconds (int). Units are d, h, m, s, each used at most once, in that order. Raise ValueError for an empty string, unknown units, a unit without a number, repeated or out-of-order units. Reply with one python code block only.",
+    "check": "python",
+    "expect": "assert parse_duration('1h30m')==5400\nassert parse_duration('45s')==45\nassert parse_duration('2d4h')==187200\nassert parse_duration('1h0m15s')==3615\nfor bad in ['', '5x', 'h', '1m1h', '1h1h', '1.5h']:\n    try:\n        parse_duration(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(bad)"
+  },
+  {
+    "id": "code-topo-order",
+    "category": "coding",
+    "prompt": "Write a Python function build_order(deps) where deps maps each task name to a list of tasks it depends on. Tasks that appear only as dependencies are tasks too. Return a list of all tasks in an order where every task comes after its dependencies; when several tasks are ready at once, pick the alphabetically smallest first. Raise ValueError if there is a cycle. Reply with one python code block only.",
+    "check": "python",
+    "expect": "assert build_order({'b':['a'],'c':['a'],'d':['b','c']})==['a','b','c','d']\nassert build_order({'z':[],'y':['x']})==['x','y','z']\nassert build_order({})==[]\ntry:\n    build_order({'a':['b'],'b':['a']})\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('cycle')"
+  },
+  {
+    "id": "code-fix-bug",
+    "category": "coding",
+    "prompt": "This function should return the index of target in the sorted list xs, or -1 if absent, but it has bugs. Return a corrected version with the same name and signature. Reply with one python code block only.\n\n```python\ndef find(xs, target):\n    lo, hi = 0, len(xs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if xs[mid] < target:\n            lo = mid\n        elif xs[mid] > target:\n            hi = mid - 1\n        else:\n            return mid\n    return -1\n```",
+    "check": "python",
+    "expect": "import random\nfor n in range(0, 30):\n    xs=list(range(0, 2*n, 2))\n    for t in range(-1, 2*n+1):\n        r=find(xs,t)\n        assert (r==-1 and t not in xs) or (r>=0 and xs[r]==t), (xs,t,r)"
+  },
+  {
+    "id": "constrained-writing",
+    "category": "instructions",
+    "prompt": "Write exactly three sentences about a lighthouse. The second sentence must contain the word \"amber\". No word may contain the letter \"z\". Use fewer than 60 words in total. Output only the three sentences.",
+    "check": "answer_python",
+    "expect": "import re\nt=answer.strip()\nsents=[s for s in re.split(r'(?<=[.!?])\\s+',t) if s.strip()]\nassert len(sents)==3, len(sents)\nassert re.search(r'\\bamber\\b',sents[1],re.I)\nassert 'z' not in t.lower()\nassert len(t.split())<60"
+  },
+  {
+    "id": "unit-chain",
+    "category": "math",
+    "prompt": "A tank holds 2.5 cubic meters. It drains at 18 liters per minute for the first 40 minutes, then at 25 liters per minute until empty. How many minutes does it take to empty in total? Give the number rounded to 1 decimal on the last line.",
+    "check": "regex",
+    "expect": "(^|[^\\d.])111\\.2\\W*$"
+  }
+]
